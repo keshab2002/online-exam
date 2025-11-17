@@ -1,0 +1,84 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is the time complexity of binary search?",
+      "options": ["O(n)", "O(log n)", "O(n^2)", "O(1)"],
+      "correctAnswer": 1
+    },
+    {
+      "id": 2,
+      "question": "Which data structure uses LIFO (Last In First Out)?",
+      "options": ["Queue", "Stack", "Array", "Tree"],
+      "correctAnswer": 1
+    },
+    {
+      "id": 3,
+      "question": "What does HTML stand for?",
+      "options": [
+        "Hyper Text Markup Language",
+        "High Tech Modern Language",
+        "Home Tool Markup Language",
+        "Hyperlinks and Text Markup Language"
+      ],
+      "correctAnswer": 0
+    },
+    {
+      "id": 4,
+      "question": "Which protocol is used for secure web browsing?",
+      "options": ["HTTP", "HTTPS", "FTP", "SMTP"],
+      "correctAnswer": 1
+    },
+    {
+      "id": 5,
+      "question": "What is the purpose of CSS?",
+      "options": [
+        "To structure web pages",
+        "To style web pages",
+        "To add interactivity",
+        "To manage databases"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "id": 6,
+      "question": "Which of the following is NOT a programming language?",
+      "options": ["Python", "Java", "HTML", "C++"],
+      "correctAnswer": 2
+    },
+    {
+      "id": 7,
+      "question": "What does SQL stand for?",
+      "options": [
+        "Structured Query Language",
+        "Simple Question Language",
+        "System Quality Language",
+        "Standard Query Layout"
+      ],
+      "correctAnswer": 0
+    },
+    {
+      "id": 8,
+      "question": "Which of these is a NoSQL database?",
+      "options": ["MySQL", "PostgreSQL", "MongoDB", "Oracle"],
+      "correctAnswer": 2
+    },
+    {
+      "id": 9,
+      "question": "What is the main purpose of Git?",
+      "options": [
+        "Database management",
+        "Version control",
+        "Web hosting",
+        "Code compilation"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "id": 10,
+      "question": "Which HTTP method is used to retrieve data?",
+      "options": ["POST", "PUT", "GET", "DELETE"],
+      "correctAnswer": 2
+    }
+  ]
+}

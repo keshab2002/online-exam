@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Submitted - Thank You</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      background: #0f3460;
+      border-radius: 15px;
+      padding: 50px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .success-icon {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 30px;
+      background: #4CAF50;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      animation: scaleIn 0.5s;
+    }
+
+    @keyframes scaleIn {
+      0% {
+        transform: scale(0);
+      }
+      50% {
+        transform: scale(1.2);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    h1 {
+      color: #4CAF50;
+      margin-bottom: 20px;
+      font-size: 2.5em;
+    }
+
+    .message {
+      font-size: 1.2em;
+      line-height: 1.8;
+      margin-bottom: 30px;
+      color: #b0b0b0;
+    }
+
+    .score-box {
+      background: #1a1a2e;
+      padding: 25px;
+      border-radius: 10px;
+      margin: 30px 0;
+      border: 2px solid #4CAF50;
+    }
+
+    .score-box h2 {
+      color: #4CAF50;
+      margin-bottom: 10px;
+    }
+
+    .score {
+      font-size: 3em;
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    .info-box {
+      background: #1a1a2e;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: left;
+      margin-top: 30px;
+    }
+
+    .info-box h3 {
+      color: #4CAF50;
+      margin-bottom: 15px;
+    }
+
+    .info-box ul {
+      list-style-position: inside;
+      line-height: 1.8;
+    }
+
+    .home-btn {
+      margin-top: 30px;
+      padding: 15px 40px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .home-btn:hover {
+      background: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="success-icon">✓</div>
+    
+    <h1>Exam Submitted Successfully!</h1>
+    
+    <p class="message">
+      Thank you for completing the examination.<br>
+      Your responses have been recorded and processed.
+    </p>
+
+    <div class="score-box">
+      <h2>Your Final Score</h2>
+      <div class="score" id="finalScore">-- / 40</div>
+    </div>
+
+    <div class="info-box">
+      <h3>📄 Your Grade Card</h3>
+      <ul>
+        <li>Your grade card PDF is being downloaded automatically</li>
+        <li>The PDF contains your complete exam results</li>
+        <li>It includes all questions, correct answers, and your responses</li>
+        <li>Save this PDF for your records</li>
+        <li>If download doesn't start, please check your browser's download settings</li>
+      </ul>
+    </div>
+
+    <div class="info-box" style="margin-top: 20px;">
+      <h3>📊 Exam Statistics</h3>
+      <ul>
+        <li><strong>Questions Attempted:</strong> <span id="attempted">--</span></li>
+        <li><strong>Questions Skipped:</strong> <span id="skipped">--</span></li>
+        <li><strong>Time Taken:</strong> <span id="timeTaken">--</span></li>
+      </ul>
+    </div>
+
+    <a href="index.html" class="home-btn">Return to Dashboard</a>
+
+    <p style="margin-top: 30px; color: #888; font-size: 14px;">
+      For any queries or concerns, please contact the examination administrator.
+    </p>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+
+    // Display score and download PDF
+    window.addEventListener('load', () => {
+      const score = sessionStorage.getItem('examScore');
+      const pdfFilename = sessionStorage.getItem('pdfFilename');
+      
+      if (score !== null) {
+        document.getElementById('finalScore').textContent = `${score} / 40`;
+      } else {
+        document.getElementById('finalScore').textContent = 'Processing...';
+      }
+
+      // Calculate statistics
+      const sessionData = sessionStorage.getItem('examSession');
+      if (sessionData) {
+        const data = JSON.parse(sessionData);
+        const startTime = data.startTime;
+        const endTime = Date.now();
+        const timeTakenSeconds = Math.floor((endTime - startTime) / 1000);
+        const minutes = Math.floor(timeTakenSeconds / 60);
+        const seconds = timeTakenSeconds % 60;
+        
+        document.getElementById('timeTaken').textContent = `${minutes} min ${seconds} sec`;
+      }
+
+      // Auto-download PDF
+      if (pdfFilename) {
+        setTimeout(() => {
+          downloadPDF(pdfFilename);
+        }, 1000);
+      }
+    });
+
+    function downloadPDF(filename) {
+      const downloadUrl = `${API_URL}/download-pdf/${filename}`;
+      
+      // Create temporary link and trigger download
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Clear session data after download
+      setTimeout(() => {
+        sessionStorage.clear();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

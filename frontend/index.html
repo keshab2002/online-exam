@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Exam Portal - Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #0f3460;
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      color: #4CAF50;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.5em;
+    }
+
+    .instructions {
+      background: #1a1a2e;
+      padding: 25px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      border-left: 4px solid #4CAF50;
+    }
+
+    .instructions h2 {
+      color: #4CAF50;
+      margin-bottom: 15px;
+    }
+
+    .instructions ul {
+      list-style-position: inside;
+      line-height: 1.8;
+    }
+
+    .instructions li {
+      margin-bottom: 10px;
+    }
+
+    .form-section {
+      background: #1a1a2e;
+      padding: 30px;
+      border-radius: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #4CAF50;
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 12px;
+      background: #0f3460;
+      border: 2px solid #4CAF50;
+      border-radius: 5px;
+      color: #e0e0e0;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #66bb6a;
+      box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+    }
+
+    input.error {
+      border-color: #f44336;
+    }
+
+    .error-message {
+      color: #f44336;
+      font-size: 14px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .submit-btn:hover {
+      background: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+    }
+
+    .submit-btn:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading {
+      text-align: center;
+      color: #4CAF50;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .spinner {
+      border: 4px solid #333;
+      border-top: 4px solid #4CAF50;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #f44336;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 5px;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .notification.show {
+      display: block;
+      animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="notification" id="notification"></div>
+
+  <div class="container">
+    <h1>📝 Online Examination Portal</h1>
+
+    <div class="instructions">
+      <h2>Exam Instructions - Read Carefully</h2>
+      <ul>
+        <li><strong>Duration:</strong> 10 minutes (600 seconds)</li>
+        <li><strong>Total Questions:</strong> 10 Multiple Choice Questions</li>
+        <li><strong>Scoring:</strong> +4 for correct answer, -1 for incorrect, 0 for unattempted</li>
+        <li><strong>Maximum Score:</strong> 40 points</li>
+        <li><strong>Camera Requirement:</strong> Your camera must be enabled throughout the exam</li>
+        <li><strong>Tab Switching:</strong> You can switch tabs maximum 4 times. On the 5th switch, your exam will be auto-submitted</li>
+        <li><strong>Restrictions:</strong> Copy, paste, and right-click are disabled</li>
+        <li><strong>Navigation:</strong> You can skip questions and return to them later</li>
+        <li><strong>Auto-Submit:</strong> The exam will automatically submit when the timer reaches zero</li>
+        <li><strong>Results:</strong> Your final score will be sent to your registered email address</li>
+        <li><strong>Code Usage:</strong> Each exam code can only be used once</li>
+      </ul>
+    </div>
+
+    <div class="form-section">
+      <form id="examForm">
+        <div class="form-group">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+          <div class="error-message" id="nameError"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Gmail Address *</label>
+          <input type="email" id="email" name="email" required placeholder="yourname@gmail.com">
+          <div class="error-message" id="emailError">Please enter a valid Gmail address</div>
+        </div>
+
+        <div class="form-group">
+          <label for="examCode">Exam Code (6 digits) *</label>
+          <input type="text" id="examCode" name="examCode" required placeholder="Enter 6-digit code" maxlength="6">
+          <div class="error-message" id="codeError"></div>
+        </div>
+
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="agreeCheckbox" name="agreeCheckbox" required>
+            <label for="agreeCheckbox" style="color: #e0e0e0;">I have read and understood all the exam instructions</label>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Start Exam</button>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Validating your code...</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api'; // Change this to your production URL
+
+    // Gmail validation regex
+    function validateEmail(email) {
+      const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+      return gmailRegex.test(email);
+    }
+
+    // Show notification
+    function showNotification(message, type = 'error') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.style.background = type === 'error' ? '#f44336' : '#4CAF50';
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 4000);
+    }
+
+    // Real-time email validation
+    document.getElementById('email').addEventListener('blur', function() {
+      const email = this.value;
+      const errorDiv = document.getElementById('emailError');
+      
+      if (email && !validateEmail(email)) {
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+      } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+      }
+    });
+
+    // Real-time code validation
+    document.getElementById('examCode').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, ''); // Only digits
+      const errorDiv = document.getElementById('codeError');
+      
+      if (this.value.length > 0 && this.value.length !== 6) {
+        errorDiv.textContent = 'Code must be exactly 6 digits';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+      } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+      }
+    });
+
+    // Form submission
+    document.getElementById('examForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const examCode = document.getElementById('examCode').value.trim();
+      const agreed = document.getElementById('agreeCheckbox').checked;
+
+      // Validation
+      if (!fullName || !email || !examCode || !agreed) {
+        showNotification('Please fill in all required fields');
+        return;
+      }
+
+      if (!validateEmail(email)) {
+        showNotification('Please enter a valid Gmail address');
+        return;
+      }
+
+      if (examCode.length !== 6 || !/^\d{6}$/.test(examCode)) {
+        showNotification('Exam code must be exactly 6 digits');
+        return;
+      }
+
+      // Show loading
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+
+      try {
+        const response = await fetch(`${API_URL}/validate-code`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: fullName,
+            email: email,
+            code: examCode
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Store session data in sessionStorage
+          sessionStorage.setItem('examSession', JSON.stringify({
+            name: fullName,
+            email: email,
+            startTime: Date.now()
+          }));
+
+          // Redirect to exam page
+          showNotification('Code validated! Starting exam...', 'success');
+          setTimeout(() => {
+            window.location.href = 'exam.html';
+          }, 1000);
+        } else {
+          showNotification(data.message || 'Code validation failed');
+          document.getElementById('submitBtn').disabled = false;
+          document.getElementById('loading').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showNotification('Network error. Please check your connection and try again.');
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('loading').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

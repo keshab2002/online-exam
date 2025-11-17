@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Exam - In Progress</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            user-select: none;
+        }
+
+        .exam-header {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .student-info h2 {
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+
+        .timer-section {
+            text-align: center;
+        }
+
+        #timer {
+            font-size: 3em;
+            color: #4CAF50;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        #timer.critical {
+            color: #f44336;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .camera-section {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            border: 3px solid #4CAF50;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+
+        #cameraPreview {
+            width: 100%;
+            display: block;
+        }
+
+        .warning-banner {
+            background: #f44336;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            font-weight: bold;
+        }
+
+        .warning-banner.shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .question-container {
+            background: #0f3460;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #1a1a2e;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            border-color: #4CAF50;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+        }
+
+        .option-label {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-label {
+            background: white;
+            color: #4CAF50;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .prev-btn {
+            background: #555;
+            color: white;
+        }
+
+        .prev-btn:hover:not(:disabled) {
+            background: #666;
+        }
+
+        .next-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .next-btn:hover {
+            background: #45a049;
+        }
+
+        .submit-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background: #da190b;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .question-palette {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .palette-title {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 10px;
+        }
+
+        .palette-item {
+            aspect-ratio: 1;
+            border: 2px solid #4CAF50;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-weight: bold;
+        }
+
+        .palette-item:hover {
+            transform: scale(1.1);
+        }
+
+        .palette-item.answered {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .palette-item.current {
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #0f3460;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .confirm-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #555;
+            color: white;
+        }
+
+        .focus-modal {
+            background: rgba(244, 67, 54, 0.95);
+        }
+
+        .focus-modal .modal-content {
+            background: #1a1a2e;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            border: 6px solid #333;
+            border-top: 6px solid #4CAF50;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Warning Banner -->
+    <div class="warning-banner" id="tabWarning"></div>
+
+    <!-- Focus Warning Modal -->
+    <div class="modal focus-modal" id="focusModal">
+        <div class="modal-content">
+            <h2>⚠️ Please Stay Focused</h2>
+            <p>Remember to keep your attention on the exam.</p>
+            <p>Avoid switching tabs or windows.</p>
+        </div>
+    </div>
+
+    <!-- Submit Confirmation Modal -->
+    <div class="modal" id="submitModal">
+        <div class="modal-content">
+            <h2>Submit Exam?</h2>
+            <p id="submitSummary"></p>
+            <p style="color: #f44336; margin-top: 15px;">You cannot change your answers after submission.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeSubmitModal()">Review Answers</button>
+                <button class="modal-btn confirm-btn" onclick="confirmSubmit()">Submit Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div style="text-align: center;">
+            <div class="spinner"></div>
+            <p style="color: #4CAF50; margin-top: 20px; font-size: 1.2em;">Submitting your exam...</p>
+        </div>
+    </div>
+
+    <!-- Camera Preview -->
+    <div class="camera-section">
+        <video id="cameraPreview" autoplay muted></video>
+    </div>
+
+    <!-- Exam Header -->
+    <div class="exam-header">
+        <div class="student-info">
+            <h2 id="studentName"></h2>
+            <p id="studentEmail"></p>
+        </div>
+        <div class="timer-section">
+            <div>Time Remaining</div>
+            <div id="timer">10:00</div>
+        </div>
+    </div>
+
+    <!-- Question Palette -->
+    <div class="question-palette">
+        <div class="palette-title">Question Palette</div>
+        <div class="palette-grid" id="questionPalette"></div>
+    </div>
+
+    <!-- Question Container -->
+    <div class="question-container" id="questionContainer">
+        <div class="question-header">
+            <span class="question-number" id="questionNumber">Question 1</span>
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="navigation">
+            <button class="nav-btn prev-btn" id="prevBtn" onclick="previousQuestion()">Previous</button>
+            <button class="nav-btn next-btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+            <button class="nav-btn submit-btn" id="submitBtn" onclick="openSubmitModal()" style="display: none;">Submit
+                Exam</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // State
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let examTimer;
+        let tabSwitchCount = 0;
+        const MAX_TAB_SWITCHES = 5;
+        let isExamActive = true;
+        let sessionData;
+
+        // Initialize exam
+        async function initExam() {
+            // Check session
+            const session = sessionStorage.getItem('examSession');
+            if (!session) {
+                alert('Invalid session. Please start from the dashboard.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            sessionData = JSON.parse(session);
+            document.getElementById('studentName').textContent = sessionData.name;
+            document.getElementById('studentEmail').textContent = sessionData.email;
+
+            // Request camera access
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('cameraPreview').srcObject = stream;
+            } catch (error) {
+                alert('Camera access is required for this exam. Please enable camera and refresh.');
+                return;
+            }
+
+            // Fetch questions
+            try {
+                const response = await fetch(`${API_URL}/questions`);
+                const data = await response.json();
+
+                if (data.success) {
+                    questions = data.questions;
+                    userAnswers = new Array(questions.length).fill(null);
+                    renderQuestionPalette();
+                    renderQuestion();
+                    startTimer();
+                    startFocusWarnings();
+                    setupProctoring();
+                    setupSecurityMeasures();
+                } else {
+                    alert('Failed to load questions. Please try again.');
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                alert('Network error. Please check your connection.');
+                console.error(error);
+            }
+        }
+
+        // Render question palette
+        function renderQuestionPalette() {
+            const palette = document.getElementById('questionPalette');
+            palette.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const item = document.createElement('div');
+                item.className = 'palette-item';
+                if (userAnswers[index] !== null) item.classList.add('answered');
+                if (index === currentQuestionIndex) item.classList.add('current');
+                item.textContent = index + 1;
+                item.onclick = () => jumpToQuestion(index);
+                palette.appendChild(item);
+            });
+        }
+
+        // Render current question
+        function renderQuestion() {
+            const question = questions[currentQuestionIndex];
+
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionDiv.classList.add('selected');
+                }
+
+                optionDiv.innerHTML = `
+          <div class="option-label">${String.fromCharCode(65 + index)}</div>
+          <div>${option}</div>
+        `;
+
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+
+            if (currentQuestionIndex === questions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('submitBtn').style.display = 'block';
+            } else {
+                document.getElementById('nextBtn').style.display = 'block';
+                document.getElementById('submitBtn').style.display = 'none';
+            }
+
+            renderQuestionPalette();
+        }
+
+        // Select option
+        function selectOption(index) {
+            userAnswers[currentQuestionIndex] = index;
+            renderQuestion();
+        }
+
+        // Navigation
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestionIndex = index;
+            renderQuestion();
+        }
+
+        // Timer
+        function startTimer() {
+            let timeRemaining = 600; // 10 minutes in seconds
+
+            examTimer = setInterval(() => {
+                timeRemaining--;
+
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                document.getElementById('timer').textContent = display;
+
+                if (timeRemaining <= 60) {
+                    document.getElementById('timer').classList.add('critical');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(examTimer);
+                    autoSubmit();
+                }
+            }, 1000);
+        }
+
+        // Focus warnings
+        function startFocusWarnings() {
+            function showWarning() {
+                const modal = document.getElementById('focusModal');
+                modal.style.display = 'flex';
+
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 3000);
+
+                const nextWarning = 120000 + Math.random() * 60000; // 2-3 minutes
+                setTimeout(showWarning, nextWarning);
+            }
+
+            setTimeout(showWarning, 120000); // First warning after 2 minutes
+        }
+
+        // Proctoring - Tab switching
+        function setupProctoring() {
+            document.addEventListener('visibilitychange', handleTabSwitch);
+            window.addEventListener('blur', handleTabSwitch);
+        }
+
+        function handleTabSwitch() {
+            if (!isExamActive || !document.hidden) return;
+
+            tabSwitchCount++;
+            const warning = document.getElementById('tabWarning');
+            warning.textContent = `⚠️ Tab Switch Detected (${tabSwitchCount}/${MAX_TAB_SWITCHES})`;
+            warning.style.display = 'block';
+            warning.classList.add('shake');
+
+            setTimeout(() => {
+                warning.classList.remove('shake');
+            }, 500);
+
+            if (tabSwitchCount >= MAX_TAB_SWITCHES) {
+                alert('Maximum tab switches exceeded. Your exam will be submitted automatically.');
+                forceSubmit();
+            }
+        }
+
+        // Security measures
+        function setupSecurityMeasures() {
+            // Disable copy/paste
+            document.addEventListener('copy', (e) => {
+                e.preventDefault();
+                alert('Copying is disabled during the exam');
+            });
+
+            document.addEventListener('paste', (e) => {
+                e.preventDefault();
+                alert('Pasting is disabled during the exam');
+            });
+
+            document.addEventListener('cut', (e) => {
+                e.preventDefault();
+                alert('Cutting is disabled during the exam');
+            });
+
+            // Disable right-click
+            document.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+            });
+
+            // Disable certain keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (
+                    (e.ctrlKey && ['c', 'v', 'x', 'u', 's'].includes(e.key)) ||
+                    e.key === 'F12'
+                ) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // Submit modal
+        function openSubmitModal() {
+            const attempted = userAnswers.filter(a => a !== null).length;
+            const unattempted = questions.length - attempted;
+
+            document.getElementById('submitSummary').innerHTML = `
+        <strong>Attempted:</strong> ${attempted} questions<br>
+        <strong>Unattempted:</strong> ${unattempted} questions
+      `;
+
+            document.getElementById('submitModal').style.display = 'flex';
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitModal').style.display = 'none';
+        }
+
+        // Submit exam
+        async function confirmSubmit() {
+            closeSubmitModal();
+            await submitExam(false);
+        }
+
+        async function autoSubmit() {
+            await submitExam(true);
+        }
+
+        async function forceSubmit() {
+            await submitExam(true);
+        }
+
+        async function submitExam(isAutoSubmit) {
+            if (!isExamActive) return;
+
+            isExamActive = false;
+            clearInterval(examTimer);
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            try {
+                const response = await fetch(`${API_URL}/submit-exam`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: sessionData.name,
+                        email: sessionData.email,
+                        answers: userAnswers,
+                        tabSwitchCount: tabSwitchCount
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    sessionStorage.setItem('examScore', data.score);
+                    sessionStorage.setItem('pdfFilename', data.pdfFilename);
+                    window.location.href = 'thankyou.html';
+                } else {
+                    alert('Submission failed. Please contact support.');
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error during submission. Please contact support.');
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', initExam);
+
+        // Prevent accidental page refresh
+        window.addEventListener('beforeunload', (e) => {
+            if (isExamActive) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+
+</html>
